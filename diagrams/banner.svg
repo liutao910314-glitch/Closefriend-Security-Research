@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 220" width="1100" height="220" role="img" aria-label="Closefriend-Security-Research Banner">
+  <rect width="1100" height="220" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="0" y="0" width="1100" height="8" rx="4" fill="#D92D20"/>
+  <rect x="32" y="30" width="248" height="26" rx="13" fill="#D92D20"/>
+  <text x="156" y="47" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.8">ANTI-FRAUD SECURITY RESEARCH</text>
+  <rect x="292" y="30" width="248" height="26" rx="13" fill="#18181B"/>
+  <text x="416" y="47" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.8">FOR EDUCATION AND DEFENSE ONLY</text>
+  <rect x="552" y="30" width="214" height="26" rx="13" fill="#FEF3F2" stroke="#FECDCA" stroke-width="1"/>
+  <text x="659" y="47" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#991B1B" letter-spacing="0.8">NON-COMMERCIAL USE ONLY</text>
+
+  <text x="34" y="102" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif" font-size="30" font-weight="800" fill="#18181B">Closefriend-Security-Research</text>
+  <text x="34" y="132" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif" font-size="16" font-weight="600" fill="#4B5563">Closefriend 诈骗软件结构与隐私安全研究 · 公益反诈骗离线静态审计项目</text>
+
+  <line x1="34" y1="154" x2="1066" y2="154" stroke="#E5E7EB" stroke-width="1"/>
+  <text x="34" y="184" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif" font-size="13.5" font-weight="700" fill="#D92D20">禁止商业使用  ·  禁止诈骗及非法用途  ·  仅供非商业性研究、教育与防御</text>
+  <text x="1066" y="184" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" font-weight="600" fill="#6B7280">Initiator: Steven | License: CC BY-NC-SA 4.0 + NC-DSAL 1.0 | v1.0.0</text>
+
+  <rect x="874" y="28" width="192" height="72" rx="12" fill="#FEF3F2" stroke="#FECDCA" stroke-width="1.5"/>
+  <text x="970" y="50" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="10.5" font-weight="700" fill="#991B1B" letter-spacing="1">RISK ASSESSMENT</text>
+  <text x="970" y="76" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif" font-size="22" font-weight="800" fill="#D92D20">极高风险 / CRITICAL</text>
+  <text x="970" y="92" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="10" fill="#991B1B">Read-Only Offline Static Audit</text>
+</svg>

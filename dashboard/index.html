@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closefriend-Security-Research · 离线可视化安全审计报告</title>
+<style>
+  :root {
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-sub: #FAFAFB;
+    --border: #E5E7EB;
+    --border-strong: #D1D5DB;
+    --text: #18181B;
+    --text-sec: #4B5563;
+    --text-muted: #6E6E73;
+    --red: #D92D20;
+    --red-dark: #991B1B;
+    --red-soft: #FEF3F2;
+    --red-border: #FECDCA;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1240px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-sec); font-size: 12.5px; font-weight: 500;
+    padding: 6px 11px; border-radius: 999px; transition: background .15s, color .15s;
+  }
+  .nav-links a:hover { background: #F3F4F6; color: var(--text); }
+
+  .container { max-width: 1240px; margin: 0 auto; padding: 26px 24px 64px; }
+
+  .notice-bar {
+    background: #18181B; color: #F4F4F5;
+    border-radius: var(--radius-md); padding: 12px 18px; margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.03em;
+  }
+  .notice-bar .red-pill { background: var(--red); color: #fff; padding: 3px 10px; border-radius: 999px; }
+
+  .hero {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--red);
+    border-radius: var(--radius-lg); padding: 28px 30px; box-shadow: var(--shadow-md); margin-bottom: 24px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+  .hero-kicker { font-size: 12px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .hero h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .hero-sub { color: var(--text-sec); max-width: 780px; font-size: 14px; }
+  .risk-seal { background: var(--red-soft); border: 1px solid var(--red-border); border-radius: var(--radius-md); padding: 14px 20px; text-align: right; min-width: 220px; }
+  .risk-seal-label { font-size: 11px; font-weight: 700; color: var(--red-dark); letter-spacing: 0.08em; }
+  .risk-seal-level { font-size: 24px; font-weight: 800; color: var(--red); line-height: 1.2; margin: 4px 0; }
+  .risk-seal-note { font-size: 12px; color: var(--red-dark); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi-card { background: var(--surface-sub); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; }
+  .kpi-card.danger { background: var(--red-soft); border-color: var(--red-border); }
+  .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .kpi-card.danger .kpi-label { color: var(--red-dark); }
+  .kpi-val { font-size: 22px; font-weight: 700; }
+  .kpi-card.danger .kpi-val { color: var(--red); }
+  .kpi-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .fp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .fp-item { background: var(--surface-sub); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .fp-k { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 3px; }
+  .fp-v { font-size: 12px; color: var(--text); word-break: break-all; }
+
+  .section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 24px 26px; box-shadow: var(--shadow-sm); margin-bottom: 22px; scroll-margin-top: 72px;
+  }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .section-num { font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: 0.08em; margin-bottom: 3px; }
+  .section-title { font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
+  .section-desc { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .b-critical { background: var(--red); color: #fff; }
+  .b-high { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+  .b-med { background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
+  .b-low { background: #F9FAFB; color: #6B7280; border: 1px solid #E5E7EB; }
+  .b-unknown { background: #18181B; color: #F9FAFB; }
+  .b-none { background: #FFFFFF; color: #9CA3AF; border: 1px dashed #D1D5DB; }
+
+  .diagram-box { background: var(--surface-sub); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; overflow-x: auto; }
+  .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill {
+    border: 1px solid var(--border-strong); background: #fff; color: var(--text-sec);
+    padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  .pill:hover { border-color: var(--text); color: var(--text); }
+  .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .pill.active-red { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--surface-sub); padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr.row-danger td { background: rgba(254, 243, 242, 0.45); }
+
+  .audit-list { display: flex; flex-direction: column; gap: 8px; }
+  .audit-item { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+  .audit-item.sev-critical { border-left: 4px solid var(--red); }
+  .audit-item.sev-chain { border-left: 4px solid #DC2626; }
+  .audit-item.sev-code { border-left: 4px solid #52525B; }
+  .audit-item.sev-perm { border-left: 4px solid #9CA3AF; }
+  .audit-item.sev-unknown { border-left: 4px solid #18181B; }
+  .audit-item.sev-none { border-left: 4px solid #E5E7EB; }
+  .audit-summary {
+    width: 100%; background: transparent; border: none; padding: 13px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; text-align: left; font-family: inherit;
+  }
+  .audit-summary:hover { background: var(--surface-sub); }
+  .audit-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .audit-idx { font-size: 12px; font-weight: 700; color: var(--text-muted); width: 24px; flex-shrink: 0; }
+  .audit-name { font-weight: 600; font-size: 14px; }
+  .audit-brief { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+  .audit-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .chevron { font-size: 12px; color: var(--text-muted); transition: transform .2s; }
+  .audit-item.open .chevron { transform: rotate(180deg); }
+  .audit-detail { display: none; padding: 14px 18px 16px 52px; border-top: 1px solid var(--border); background: var(--surface-sub); font-size: 13px; color: var(--text-sec); }
+  .audit-item.open .audit-detail { display: block; }
+  .ev-loc { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 6px; background: #fff; border: 1px solid var(--border); font-size: 12px; color: var(--text); }
+
+  .timeline { position: relative; padding-left: 28px; display: flex; flex-direction: column; gap: 16px; }
+  .timeline::before { content: ""; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 2px; background: var(--border-strong); }
+  .tl-step { position: relative; background: var(--surface-sub); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 18px; }
+  .tl-step.danger { background: var(--red-soft); border-color: var(--red-border); }
+  .tl-dot { position: absolute; left: -24px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: #6B7280; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--border-strong); }
+  .tl-step.danger .tl-dot { background: var(--red); box-shadow: 0 0 0 2px var(--red-border); }
+  .tl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .tl-time { font-size: 11.5px; font-weight: 700; color: var(--red); }
+  .tl-title { font-size: 14.5px; font-weight: 700; }
+  .tl-body { font-size: 13px; color: var(--text-sec); }
+
+  details.code-card { border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 10px; overflow: hidden; background: #fff; }
+  details.code-card summary {
+    padding: 13px 16px; cursor: pointer; font-weight: 600; font-size: 13.5px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; list-style: none; background: var(--surface-sub);
+  }
+  details.code-card summary::-webkit-details-marker { display: none; }
+  details.code-card[open] summary { border-bottom: 1px solid var(--border); }
+  .code-meta { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  pre { background: #18181B; color: #F4F4F5; padding: 16px 18px; overflow-x: auto; font-size: 12.2px; line-height: 1.55; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .info-card { background: var(--surface-sub); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; }
+  .info-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .info-card ul { padding-left: 18px; color: var(--text-sec); }
+  .info-card li { margin-bottom: 7px; }
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .chk-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; }
+  .chk-row input { margin-top: 3px; accent-color: var(--red); }
+
+  .callout { background: var(--red-soft); border: 1px solid var(--red-border); border-radius: var(--radius-md); padding: 14px 16px; color: var(--red-dark); font-size: 13px; margin-top: 14px; }
+  .callout-neutral { background: var(--surface-sub); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 14px 16px; color: var(--text-sec); font-size: 13px; margin-top: 14px; }
+  .footer { text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px 0 10px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Closefriend-Security-Research · 离线可视化审计报告</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#overview">总览与指纹</a>
+      <a href="#architecture">程序架构图</a>
+      <a href="#modules">模块关系图</a>
+      <a href="#dataflow">隐私流向图</a>
+      <a href="#permissions">权限矩阵</a>
+      <a href="#audit20">20项行为审计</a>
+      <a href="#timeline">风险时间线</a>
+      <a href="#evidence">脱敏证据</a>
+      <a href="#defense">防范与清除</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="notice-bar">
+    <div>
+      <span class="red-pill">NON-COMMERCIAL USE ONLY</span>
+      &nbsp; ANTI-FRAUD SECURITY RESEARCH · FOR EDUCATION AND DEFENSE ONLY · 禁止商业使用 · 禁止诈骗及非法用途
+    </div>
+    <div class="mono">Initiator: Steven · CC BY-NC-SA 4.0 · v1.0.0</div>
+  </div>
+
+  <section id="overview" class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-kicker">公益反诈骗研究 · 100% 离线只读非执行静态审计 · 严格脱敏公开版</div>
+        <h1>Closefriend 诈骗软件结构与隐私安全研究</h1>
+        <p class="hero-sub">
+          基于只读离线静态分析证实：该样本（包名 <span class="mono">uni.UNI528BD0E.com</span>，DCloud Uni-app 框架打包）<strong>无任何合法社交或交友功能</strong>，全部 3 个页面均为虚假注册与“系统维护中”拖延壳；内置完整可执行的 <strong>通讯录全量窃取、WGS84 精确 GPS 上传、Native.js 遍历 MediaStore 批量上传最多 301 张相册图片</strong> 链路，并定向回传至去活化域名 <span class="mono">hxxps[:]//yinghai168[.]buzz</span>，符合典型<strong>裸聊敲诈 / 通讯录勒索木马（Anlei 暗雷模板）</strong>特征。
+        </p>
+      </div>
+      <div class="risk-seal">
+        <div class="risk-seal-label">OVERALL RISK LEVEL</div>
+        <div class="risk-seal-level">极高风险</div>
+        <div class="risk-seal-note">CRITICAL · 确认具备隐私窃取外传链</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid tnum">
+      <div class="kpi-card danger">
+        <div class="kpi-label">已证实外传隐私类</div>
+        <div class="kpi-val">4 类</div>
+        <div class="kpi-meta">手机号/机型、通讯录、GPS、相册图</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">单次批量窃图上限</div>
+        <div class="kpi-val">301 张</div>
+        <div class="kpi-meta">MediaStore 静默遍历 · 超时 600 秒</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">虚假拖延倒计时</div>
+        <div class="kpi-val">120 秒</div>
+        <div class="kpi-meta">结束后固定显示 System maintaining...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">权限声明总量</div>
+        <div class="kpi-val">28 项</div>
+        <div class="kpi-meta">原始 33 条（5 项高危重复声明）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">实际页面数</div>
+        <div class="kpi-val">3 页</div>
+        <div class="kpi-meta">均为假注册页，零真实业务功能</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">原始样本大小</div>
+        <div class="kpi-val">34.20 MB</div>
+        <div class="kpi-meta">35,859,453 字节（仓库不含样本）</div>
+      </div>
+    </div>
+
+    <div class="fp-grid mono">
+      <div class="fp-item">
+        <div class="fp-k">研究对象（原始样本仅本地隔离留存）</div>
+        <div class="fp-v">Closefriend v1.1.0 (110) · uni.UNI528BD0E.com · __UNI__528BD0E</div>
+      </div>
+      <div class="fp-item">
+        <div class="fp-k">原始样本 SHA-256 指纹</div>
+        <div class="fp-v">E75464FD3F272EEEB5742CB2D15AF1E96E6E48B4D08EAB056019E936883D68AA</div>
+      </div>
+      <div class="fp-item">
+        <div class="fp-k">SHA-1 / MD5</div>
+        <div class="fp-v">SHA1: 713D53A4D16014054CA88C54C682939DA6313A02<br>MD5: D0003B10B835BB22FBDD8DE7193A231A</div>
+      </div>
+      <div class="fp-item">
+        <div class="fp-k">自签名证书特征</div>
+        <div class="fp-v">CN=yourcomname, OU=IT, O=yourcomname, C=CN（2026-03-16 至 2126-02-20）</div>
+      </div>
+      <div class="fp-item">
+        <div class="fp-k">证书 SHA-256 指纹</div>
+        <div class="fp-v">5B:06:F3:D7:AE:4E:A6:8D:FF:19:9F:47:37:71:75:31:F0:4C:22:91:0A:60:E5:84:59:A1:64:EE:F5:F4:13:D9</div>
+      </div>
+      <div class="fp-item">
+        <div class="fp-k">去活化可疑域名（禁止主动访问）</div>
+        <div class="fp-v" style="color: var(--red); font-weight: 700;">hxxps[:]//yinghai168[.]buzz/api/Anlei/</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. ARCHITECTURE -->
+  <section id="architecture" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">01 / ARCHITECTURE</div>
+        <h2 class="section-title">程序分层架构图</h2>
+        <div class="section-desc">正规 DCloud Uni-app 原生壳 + 轻量化恶意 JS 业务层 + Native.js 系统反射结构。</div>
+      </div>
+      <span class="badge b-high">混合架构：Uni-app + Native.js</span>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 1080 470" width="1080" height="470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="程序分层架构图">
+        <defs>
+          <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6B7280"/></marker>
+          <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#D92D20"/></marker>
+        </defs>
+        <rect x="20" y="16" width="1040" height="78" rx="12" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5"/>
+        <text x="38" y="40" font-size="12" font-weight="700" fill="#6E6E73">LAYER 1 · 伪装视图与社工诱饵层（app-view.js / static/*）</text>
+        <rect x="38" y="50" width="235" height="32" rx="7" fill="#FEF3F2" stroke="#FECDCA"/><text x="50" y="70" font-size="12" font-weight="600" fill="#991B1B">首页 /pages/index/index（12宫格诱饵）</text>
+        <rect x="288" y="50" width="245" height="32" rx="7" fill="#F3F4F6" stroke="#D1D5DB"/><text x="300" y="70" font-size="12" fill="#374151">备用页 /pages/dll &amp; /cs（模板残余）</text>
+        <rect x="548" y="50" width="245" height="32" rx="7" fill="#FEF3F2" stroke="#FECDCA"/><text x="560" y="70" font-size="12" font-weight="600" fill="#991B1B">印尼语弹窗（谎称“屏蔽亲友同事”）</text>
+        <rect x="808" y="50" width="234" height="32" rx="7" fill="#FEF3F2" stroke="#FECDCA"/><text x="820" y="70" font-size="12" font-weight="600" fill="#991B1B">120秒假倒计时 → System maintaining</text>
+
+        <line x1="250" y1="94" x2="250" y2="116" stroke="#D92D20" stroke-width="1.8" marker-end="url(#arr-red)"/>
+        <line x1="680" y1="94" x2="680" y2="116" stroke="#D92D20" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+        <rect x="20" y="118" width="1040" height="86" rx="12" fill="#FEF3F2" stroke="#D92D20" stroke-width="1.8"/>
+        <text x="38" y="142" font-size="12" font-weight="700" fill="#D92D20">LAYER 2 · 核心业务逻辑层（assets/apps/__UNI__528BD0E/www/app-service.js · 124 KB）</text>
+        <rect x="38" y="154" width="185" height="36" rx="7" fill="#FFFFFF" stroke="#FECDCA"/><text x="50" y="176" font-size="12" font-weight="600" fill="#18181B">死循环逼权 + 强跳设置</text>
+        <rect x="236" y="154" width="185" height="36" rx="7" fill="#FFFFFF" stroke="#FECDCA"/><text x="248" y="176" font-size="12" font-weight="600" fill="#18181B">全量通讯录解析/重试</text>
+        <rect x="434" y="154" width="195" height="36" rx="7" fill="#FFFFFF" stroke="#FECDCA"/><text x="446" y="176" font-size="12" font-weight="600" fill="#18181B">MediaStore 扫 301 张图</text>
+        <rect x="642" y="154" width="195" height="36" rx="7" fill="#FFFFFF" stroke="#FECDCA"/><text x="654" y="176" font-size="12" font-weight="600" fill="#18181B">WGS84 GPS 定位/重试</text>
+        <rect x="850" y="154" width="192" height="36" rx="7" fill="#D92D20"/><text x="864" y="176" font-size="12" font-weight="700" fill="#FFFFFF">配置 9633 + Http.js 封装</text>
+
+        <line x1="250" y1="204" x2="250" y2="226" stroke="#6B7280" stroke-width="1.8" marker-end="url(#arr-gray)"/>
+        <line x1="540" y1="204" x2="540" y2="226" stroke="#6B7280" stroke-width="1.8" marker-end="url(#arr-gray)"/>
+        <line x1="880" y1="204" x2="880" y2="226" stroke="#D92D20" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+        <rect x="20" y="228" width="1040" height="78" rx="12" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5"/>
+        <text x="38" y="252" font-size="12" font-weight="700" fill="#6E6E73">LAYER 3 · DCloud 5+ Runtime / Native.js 桥接层（dcloud_properties.xml）</text>
+        <rect x="38" y="262" width="185" height="32" rx="7" fill="#F3F4F6" stroke="#D1D5DB"/><text x="50" y="282" font-size="12" fill="#18181B">ContactsFeatureImpl</text>
+        <rect x="236" y="262" width="195" height="32" rx="7" fill="#F3F4F6" stroke="#D1D5DB"/><text x="248" y="282" font-size="12" fill="#18181B">GeolocationFeatureImpl</text>
+        <rect x="444" y="262" width="215" height="32" rx="7" fill="#FEF3F2" stroke="#FECDCA"/><text x="456" y="282" font-size="12" font-weight="600" fill="#991B1B">Invocation (plus.android 反射)</text>
+        <rect x="672" y="262" width="180" height="32" rx="7" fill="#F3F4F6" stroke="#D1D5DB"/><text x="684" y="282" font-size="12" fill="#18181B">UploadFeature / Request</text>
+        <rect x="865" y="262" width="177" height="32" rx="7" fill="#F3F4F6" stroke="#D1D5DB"/><text x="877" y="282" font-size="12" fill="#18181B">Device / Gallery / File</text>
+
+        <line x1="350" y1="306" x2="350" y2="328" stroke="#6B7280" stroke-width="1.8" marker-end="url(#arr-gray)"/>
+        <line x1="880" y1="306" x2="880" y2="328" stroke="#D92D20" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+        <rect x="20" y="330" width="690" height="120" rx="12" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5"/>
+        <text x="38" y="354" font-size="12" font-weight="700" fill="#6E6E73">LAYER 4 · Android 原生 DEX / SO 库 / 加密运行时层</text>
+        <rect x="38" y="366" width="205" height="68" rx="8" fill="#F9FAFB" stroke="#E5E7EB"/>
+        <text x="50" y="388" font-size="12" font-weight="700" fill="#18181B">classes.dex + classes2.dex</text>
+        <text x="50" y="406" font-size="11" fill="#6B7280">14,685 个类（DCloud/Weex/UTS）</text>
+        <text x="50" y="422" font-size="11" fill="#D92D20">CustomTrustMgr 空 TLS 校验</text>
+        <rect x="258" y="366" width="205" height="68" rx="8" fill="#F9FAFB" stroke="#E5E7EB"/>
+        <text x="270" y="388" font-size="12" font-weight="700" fill="#18181B">原生 SO 库（双架构各 15 个）</text>
+        <text x="270" y="406" font-size="11" fill="#6B7280">weexjss/weexcore/uts/fresco</text>
+        <text x="270" y="422" font-size="11" fill="#6B7280">breakpad / lamemp3 / gif</text>
+        <rect x="478" y="366" width="214" height="68" rx="8" fill="#18181B"/>
+        <text x="490" y="388" font-size="12" font-weight="700" fill="#FFFFFF">lib39285EFA.so + 39285EFA.dex</text>
+        <text x="490" y="406" font-size="11" fill="#D4D4D8">71.5 KB 加密 DEX（熵值 6.28）</text>
+        <text x="490" y="422" font-size="11" fill="#FCA5A5">静态分析无法确认解密明文</text>
+
+        <rect x="730" y="330" width="330" height="120" rx="12" fill="#FEF3F2" stroke="#D92D20" stroke-width="2" stroke-dasharray="6 3"/>
+        <text x="748" y="356" font-size="12" font-weight="700" fill="#D92D20">EXTERNAL · 可疑数据接收端（去活化）</text>
+        <text x="748" y="380" font-size="13" font-weight="700" fill="#991B1B" font-family="monospace">hxxps[:]//yinghai168[.]buzz</text>
+        <text x="748" y="402" font-size="11.5" fill="#4B5563">• register（手机号+6位码+机型）</text>
+        <text x="748" y="419" font-size="11.5" fill="#4B5563">• subList（通讯录）&amp; subAddress（GPS）</text>
+        <text x="748" y="436" font-size="11.5" fill="#4B5563">• uploadImg2（≤301 张相册图片）</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. MODULES -->
+  <section id="modules" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">02 / MODULE GRAPH</div>
+        <h2 class="section-title">核心业务模块调用关系图</h2>
+        <div class="section-desc">红色实线为 Android 入口实际执行主链，灰色虚线为模板残留页或缺失插件的未触发代码。</div>
+      </div>
+      <span class="badge b-critical">实线 = 主链生效 · 虚线 = 残留/缺插件</span>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 1080 390" width="1080" height="390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块关系图">
+        <defs>
+          <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#D92D20"/></marker>
+          <marker id="m-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#9CA3AF"/></marker>
+        </defs>
+        <rect x="20" y="130" width="150" height="72" rx="10" fill="#18181B"/>
+        <text x="35" y="156" font-size="12" font-weight="700" fill="#FFFFFF">main.js (7bc1)</text>
+        <text x="35" y="174" font-size="11" fill="#D4D4D8">挂载 $request</text>
+        <text x="35" y="190" font-size="11" fill="#A1A1AA">入口 pages/index</text>
+
+        <rect x="215" y="34" width="235" height="145" rx="12" fill="#FEF3F2" stroke="#D92D20" stroke-width="2"/>
+        <text x="231" y="58" font-size="13" font-weight="700" fill="#D92D20">pages/index/index.vue (d103)</text>
+        <text x="231" y="78" font-size="11.5" fill="#18181B">1. created() → quanxianmsg() 逼权</text>
+        <text x="231" y="96" font-size="11.5" fill="#18181B">2. auth() → 静默读全量通讯录</text>
+        <text x="231" y="114" font-size="11.5" fill="#18181B">3. start(true) → 120s 假注册倒计时</text>
+        <text x="231" y="132" font-size="11.5" fill="#18181B">4. 链式外传：通讯录 / GPS / 相册</text>
+        <text x="231" y="150" font-size="11" fill="#991B1B">Native.js 反射 MediaStore 传 ≤301 图</text>
+        <text x="231" y="166" font-size="11" fill="#6B7280">complete() 远程配置未调用</text>
+
+        <rect x="215" y="218" width="235" height="68" rx="10" fill="#F9FAFB" stroke="#D1D5DB" stroke-dasharray="5 3"/>
+        <text x="231" y="241" font-size="12" font-weight="700" fill="#4B5563">pages/cs/index.vue (9211)</text>
+        <text x="231" y="259" font-size="11" fill="#6B7280">测试模板页（未路由进入）</text>
+        <text x="231" y="274" font-size="11" fill="#6B7280">依赖缺失的 KJ-Photos 插件</text>
+
+        <rect x="215" y="302" width="235" height="68" rx="10" fill="#F9FAFB" stroke="#D1D5DB" stroke-dasharray="5 3"/>
+        <text x="231" y="325" font-size="12" font-weight="700" fill="#4B5563">pages/dll/index.vue (cdad)</text>
+        <text x="231" y="343" font-size="11" fill="#6B7280">中文假注册页（未路由进入）</text>
+        <text x="231" y="358" font-size="11" fill="#6B7280">含删截屏残余代码（缺插件）</text>
+
+        <rect x="515" y="26" width="235" height="74" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+        <text x="530" y="49" font-size="12.5" font-weight="700" fill="#18181B">permission.js (94b4)</text>
+        <text x="530" y="68" font-size="11" fill="#4B5563">requestAndroidPermission</text>
+        <text x="530" y="84" font-size="11" fill="#D92D20">被拒即强跳系统应用设置页</text>
+
+        <rect x="515" y="118" width="235" height="74" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+        <text x="530" y="141" font-size="12.5" font-weight="700" fill="#18181B">Http.js + Config (9633)</text>
+        <text x="530" y="160" font-size="11" fill="#4B5563">封装 uni.request (JSON POST)</text>
+        <text x="530" y="176" font-size="11" fill="#D92D20" font-family="monospace">hxxps[:]//yinghai168[.]buzz/</text>
+
+        <rect x="515" y="210" width="235" height="74" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+        <text x="530" y="233" font-size="12.5" font-weight="700" fill="#18181B">Android 系统原生能力</text>
+        <text x="530" y="252" font-size="11" fill="#4B5563">plus.contacts / uni.getLocation</text>
+        <text x="530" y="268" font-size="11" fill="#4B5563">MediaStore + uploadFile (600s)</text>
+
+        <rect x="515" y="302" width="235" height="68" rx="10" fill="#F9FAFB" stroke="#D1D5DB" stroke-dasharray="5 3"/>
+        <text x="530" y="325" font-size="12" font-weight="700" fill="#6B7280">KJ-Photos 原生插件（缺失）</text>
+        <text x="530" y="343" font-size="11" fill="#9CA3AF">DEX 与配置中均 0 命中</text>
+        <text x="530" y="358" font-size="11" fill="#9CA3AF">原用于同源 iOS 打包版本</text>
+
+        <rect x="815" y="76" width="245" height="106" rx="12" fill="#FEF3F2" stroke="#D92D20" stroke-width="2"/>
+        <text x="831" y="100" font-size="12.5" font-weight="700" fill="#D92D20">CustomTrustMgr (classes2.dex)</text>
+        <text x="831" y="120" font-size="11" fill="#991B1B">checkServerTrusted = return-void</text>
+        <text x="831" y="138" font-size="11" fill="#991B1B">usesCleartextTraffic = true</text>
+        <text x="831" y="156" font-size="11" fill="#4B5563">关闭 TLS 校验 · 无应用层加密</text>
+        <text x="831" y="172" font-size="11" font-weight="700" fill="#18181B">无鉴权 Token 直传明文</text>
+
+        <rect x="815" y="218" width="245" height="86" rx="12" fill="#18181B"/>
+        <text x="831" y="242" font-size="12" font-weight="700" fill="#FFFFFF">可疑外传端点（去活化）</text>
+        <text x="831" y="262" font-size="11.5" fill="#FCA5A5" font-family="monospace">yinghai168[.]buzz</text>
+        <text x="831" y="280" font-size="11" fill="#D4D4D8">register / subList / subAddress</text>
+        <text x="831" y="295" font-size="11" fill="#D4D4D8">/api/AnLei/uploadImg2</text>
+
+        <path d="M 170 156 L 213 115" stroke="#D92D20" stroke-width="2" fill="none" marker-end="url(#m-red)"/>
+        <path d="M 170 180 L 213 245" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+        <path d="M 170 192 L 213 325" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+        <path d="M 450 75 L 513 62" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+        <path d="M 450 112 L 513 150" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+        <path d="M 450 148 L 513 242" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+        <path d="M 450 262 L 513 330" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+        <path d="M 450 338 L 513 338" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+        <path d="M 750 154 L 813 130" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+        <path d="M 750 248 L 813 255" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+        <path d="M 938 182 L 938 216" stroke="#D92D20" stroke-width="2" fill="none" marker-end="url(#m-red)"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3. DATAFLOW -->
+  <section id="dataflow" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">03 / PRIVACY DATAFLOW</div>
+        <h2 class="section-title">隐私采集与外传数据流向图</h2>
+        <div class="section-desc">展示 4 条实证外传管道、字段类别与无限重试策略（端点已去活化）。</div>
+      </div>
+      <span class="badge b-critical">4 条活跃外传管道</span>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 1080 360" width="1080" height="360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="隐私数据流向图">
+        <defs><marker id="df-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#D92D20"/></marker></defs>
+        <text x="24" y="24" font-size="12" font-weight="700" fill="#6E6E73">1. 本地敏感数据源</text>
+        <text x="330" y="24" font-size="12" font-weight="700" fill="#6E6E73">2. 采集封装与重试策略</text>
+        <text x="680" y="24" font-size="12" font-weight="700" fill="#D92D20">3. 去活化外传端点与数据类别</text>
+
+        <rect x="20" y="40" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D1D5DB"/><text x="34" y="64" font-size="12.5" font-weight="700" fill="#18181B">输入表单 + 设备型号</text><text x="34" y="84" font-size="11" fill="#6B7280">手机号 / 6位识别码 / 厂商型号</text>
+        <line x1="265" y1="72" x2="326" y2="72" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="330" y="40" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/><text x="344" y="64" font-size="12" font-weight="700" fill="#991B1B">register() · 触发 120s 假倒计时</text><text x="344" y="84" font-size="11" fill="#4B5563">上传身份表单字段与手机型号</text>
+        <line x1="615" y1="72" x2="676" y2="72" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="680" y="40" width="380" height="64" rx="10" fill="#D92D20"/><text x="694" y="64" font-size="12" font-weight="700" fill="#FFFFFF" font-family="monospace">POST .../api/Anlei/register</text><text x="694" y="84" font-size="11" fill="#FEE2E2">换取 userId 主键 → 触发后续 3 条外传</text>
+
+        <rect x="20" y="120" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/><text x="34" y="144" font-size="12.5" font-weight="700" fill="#D92D20">全量手机通讯录</text><text x="34" y="164" font-size="11" fill="#6B7280">plus.contacts.getAddressBook</text>
+        <line x1="265" y1="152" x2="326" y2="152" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="330" y="120" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/><text x="344" y="144" font-size="12" font-weight="700" fill="#991B1B">parseContacts() → initData1()</text><text x="344" y="164" font-size="11" fill="#4B5563">序列化全部联系人 · 失败无限重试</text>
+        <line x1="615" y1="152" x2="676" y2="152" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="680" y="120" width="380" height="64" rx="10" fill="#18181B"/><text x="694" y="144" font-size="12" font-weight="700" fill="#FCA5A5" font-family="monospace">POST .../api/Anlei/subList</text><text x="694" y="164" font-size="11" fill="#D4D4D8">字段类别：身份关联键 + 全量通讯录列表</text>
+
+        <rect x="20" y="200" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/><text x="34" y="224" font-size="12.5" font-weight="700" fill="#D92D20">精确 GPS 定位坐标</text><text x="34" y="244" font-size="11" fill="#6B7280">uni.getLocation({type:"wgs84"})</text>
+        <line x1="265" y1="232" x2="326" y2="232" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="330" y="200" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/><text x="344" y="224" font-size="12" font-weight="700" fill="#991B1B">initData2() · 链式触发</text><text x="344" y="244" font-size="11" fill="#4B5563">采集经纬度坐标 · 失败无限重试</text>
+        <line x1="615" y1="232" x2="676" y2="232" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="680" y="200" width="380" height="64" rx="10" fill="#18181B"/><text x="694" y="224" font-size="12" font-weight="700" fill="#FCA5A5" font-family="monospace">POST .../api/Anlei/subAddress</text><text x="694" y="244" font-size="11" fill="#D4D4D8">字段类别：身份关联键 + WGS84 经纬度</text>
+
+        <rect x="20" y="280" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/><text x="34" y="304" font-size="12.5" font-weight="700" fill="#D92D20">手机相册照片（≤301 张）</text><text x="34" y="324" font-size="11" fill="#6B7280">MediaStore.Images.EXTERNAL_URI</text>
+        <line x1="265" y1="312" x2="326" y2="312" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="330" y="280" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/><text x="344" y="304" font-size="12" font-weight="700" fill="#991B1B">read() · 压缩(w:700, q:40)或原图</text><text x="344" y="324" font-size="11" fill="#4B5563">循环并发 uni.uploadFile · 超时 600 秒</text>
+        <line x1="615" y1="312" x2="676" y2="312" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+        <rect x="680" y="280" width="380" height="64" rx="10" fill="#18181B"/><text x="694" y="304" font-size="12" font-weight="700" fill="#FCA5A5" font-family="monospace">POST .../api/AnLei/uploadImg2</text><text x="694" y="324" font-size="11" fill="#D4D4D8">字段类别：图片二进制流 + 身份关联键</text>
+      </svg>
+    </div>
+    <div class="callout">
+      <strong>传输层安全缺陷：</strong><span class="mono">classes2.dex → CustomTrustMgr</span> 将 <span class="mono">checkServerTrusted</span> 实现为空函数（<span class="mono">0e00 return-void</span>），同时清单开启 <span class="mono">usesCleartextTraffic="true"</span>；所有外传载荷均无应用层加密或鉴权保护。
+    </div>
+  </section>
+
+  <!-- 4. PERMISSIONS -->
+  <section id="permissions" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">04 / PERMISSION MATRIX</div>
+        <h2 class="section-title">Android 权限声明风险矩阵</h2>
+        <div class="section-desc">共解析 33 条权限声明（去重 28 项），支持按风险等级筛选查看实际代码状态。</div>
+      </div>
+    </div>
+    <div class="filters" id="perm-filters">
+      <button class="pill active" data-pfilter="all">全部关键权限 (18)</button>
+      <button class="pill" data-pfilter="critical">极高危 · 已证实外传 (4)</button>
+      <button class="pill" data-pfilter="high">高危 (8)</button>
+      <button class="pill" data-pfilter="med">中危 (4)</button>
+      <button class="pill" data-pfilter="low">网络/框架辅助 (2)</button>
+    </div>
+    <div class="table-wrap">
+      <table id="perm-table">
+        <thead><tr><th>Android 权限名称</th><th>风险等级</th><th>声明次数</th><th>实际行为状态</th><th>代码证据与风险分析</th></tr></thead>
+        <tbody>
+          <tr class="row-danger" data-plevel="critical"><td class="mono">android.permission.READ_CONTACTS</td><td><span class="badge b-critical">极高危</span></td><td class="tnum">2</td><td><span class="badge b-critical">具备数据外传逻辑</span></td><td>读取全部联系人姓名与手机号并外传，失败无限重试。</td></tr>
+          <tr class="row-danger" data-plevel="critical"><td class="mono">android.permission.READ_EXTERNAL_STORAGE</td><td><span class="badge b-critical">极高危</span></td><td class="tnum">1</td><td><span class="badge b-critical">具备数据外传逻辑</span></td><td>Native.js 反射查询 MediaStore 批量窃取最多 301 张照片。</td></tr>
+          <tr class="row-danger" data-plevel="critical"><td class="mono">android.permission.READ_MEDIA_IMAGES</td><td><span class="badge b-critical">极高危</span></td><td class="tnum">1</td><td><span class="badge b-critical">具备数据外传逻辑</span></td><td>适配 Android 13+ 图片读取，支撑相册外传链。</td></tr>
+          <tr class="row-danger" data-plevel="critical"><td class="mono">android.permission.ACCESS_FINE_LOCATION</td><td><span class="badge b-critical">极高危</span></td><td class="tnum">2</td><td><span class="badge b-critical">具备数据外传逻辑</span></td><td>采集 WGS84 精确经纬度外传，失败无限重试。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.ACCESS_COARSE_LOCATION</td><td><span class="badge b-high">高危</span></td><td class="tnum">2</td><td><span class="badge b-critical">具备数据外传逻辑</span></td><td>配合精确定位采集地理位置信息。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.WRITE_EXTERNAL_STORAGE</td><td><span class="badge b-high">高危</span></td><td class="tnum">1</td><td><span class="badge b-high">存在完整调用链</span></td><td>主动申请该权限，配合 <span class="mono">requestLegacyExternalStorage="true"</span>。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.READ_MEDIA_VIDEO</td><td><span class="badge b-high">高危</span></td><td class="tnum">1</td><td><span class="badge b-med">存在相关代码</span></td><td>备用页含视频遍历上传代码，但依赖缺失的 <span class="mono">KJ-Photos</span> 插件。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.WRITE_CONTACTS</td><td><span class="badge b-high">高危</span></td><td class="tnum">2</td><td><span class="badge b-low">仅声明权限</span></td><td>业务 JS 仅读取通讯录，未发现写入或删除联系人代码。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.INSTALL_PACKAGES / REQUEST_INSTALL_PACKAGES</td><td><span class="badge b-high">高危</span></td><td class="tnum">1 / 2</td><td><span class="badge b-low">仅声明权限</span></td><td>DCloud 更新模块带入；业务 JS 未见二阶段下载/安装调用。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.READ_PHONE_STATE</td><td><span class="badge b-high">高危</span></td><td class="tnum">1</td><td><span class="badge b-med">框架引用 / 外传型号</span></td><td>业务 JS 采集手机厂商型号并随注册请求外传。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.CAMERA</td><td><span class="badge b-high">高危</span></td><td class="tnum">1</td><td><span class="badge b-low">仅声明权限</span></td><td>加载了 CameraFeatureImpl，但业务 JS 未主动调用。</td></tr>
+          <tr data-plevel="high"><td class="mono">android.permission.READ_MEDIA_VISUAL_USER_SELECTED</td><td><span class="badge b-high">高危</span></td><td class="tnum">1</td><td><span class="badge b-low">仅声明权限</span></td><td>Android 14+ 部分媒体访问兼容声明。</td></tr>
+          <tr data-plevel="med"><td class="mono">android.permission.GET_ACCOUNTS</td><td><span class="badge b-med">中危</span></td><td class="tnum">2</td><td><span class="badge b-low">仅声明权限</span></td><td>随 Contacts 模块带入，业务 JS 未调用。</td></tr>
+          <tr data-plevel="med"><td class="mono">android.permission.READ_LOGS / WRITE_SETTINGS</td><td><span class="badge b-med">中危</span></td><td class="tnum">1 / 1</td><td><span class="badge b-low">仅声明权限</span></td><td>历史打包模板自带，业务 JS 无调用。</td></tr>
+          <tr data-plevel="med"><td class="mono">android.permission.MOUNT_UNMOUNT_FILESYSTEMS</td><td><span class="badge b-med">中危</span></td><td class="tnum">1</td><td><span class="badge b-low">仅声明权限</span></td><td>历史模板残留声明，业务 JS 无调用。</td></tr>
+          <tr data-plevel="med"><td class="mono">android.permission.ACCESS_MOCK_LOCATION</td><td><span class="badge b-med">中危</span></td><td class="tnum">1</td><td><span class="badge b-low">仅声明权限</span></td><td>Geolocation 模块模板带入，业务 JS 无调用。</td></tr>
+          <tr data-plevel="low"><td class="mono">android.permission.INTERNET</td><td><span class="badge b-high">外传通道</span></td><td class="tnum">1</td><td><span class="badge b-critical">具备数据外传逻辑</span></td><td>向去活化域名 <span class="mono">yinghai168[.]buzz</span> 传输敏感隐私。</td></tr>
+          <tr data-plevel="low"><td class="mono">WAKE_LOCK / WIFI_STATE / NETWORK_STATE / BADGE 等 (10项)</td><td><span class="badge b-low">常规/框架</span></td><td class="tnum">各 1</td><td><span class="badge b-low">仅声明或框架使用</span></td><td>DCloud 运行时与厂商角标/OAID 基础权限。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. 20 ITEMS -->
+  <section id="audit20" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">05 / 20-ITEM BEHAVIOR AUDIT</div>
+        <h2 class="section-title">20 项隐私与恶意行为逐项审计</h2>
+        <div class="section-desc">严格区分 6 级证据状态；点击任意条目展开详细代码位置与核验依据。</div>
+      </div>
+      <div><button class="pill" id="toggle-all-20">全部展开 / 收起</button></div>
+    </div>
+    <div class="filters" id="audit-filters">
+      <button class="pill active" data-afilter="all">全部 (20)</button>
+      <button class="pill" data-afilter="critical">具备数据外传逻辑 (6)</button>
+      <button class="pill" data-afilter="chain">存在完整调用链 (1)</button>
+      <button class="pill" data-afilter="code">存在相关代码 (4)</button>
+      <button class="pill" data-afilter="perm">仅声明权限 (2)</button>
+      <button class="pill" data-afilter="unknown">静态无法确认 (1)</button>
+      <button class="pill" data-afilter="none">未发现 (6)</button>
+    </div>
+    <div class="audit-list" id="audit-list"></div>
+  </section>
+
+  <!-- 6. TIMELINE -->
+  <section id="timeline" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">06 / RISK TIMELINE</div>
+        <h2 class="section-title">受害者从安装到数据外传的可疑行为时间线</h2>
+        <div class="section-desc">严格按照 <span class="mono">pages/index/index.vue</span> 实际生命周期与函数调用顺序还原。</div>
+      </div>
+      <span class="badge b-critical">120 秒拖延期内完成全量外传</span>
+    </div>
+    <div class="timeline">
+      <div class="tl-step"><span class="tl-dot"></span><div class="tl-head"><span class="tl-title">T0 · 社交平台引流与侧载安装</span><span class="tl-time">安装前</span></div><div class="tl-body">诈骗分子在社交软件发送侧载安装包（自签名 <span class="mono">CN=yourcomname</span>，图标伪装私密相册）及专属 <strong>6 位识别码</strong>。</div></div>
+      <div class="tl-step danger"><span class="tl-dot"></span><div class="tl-head"><span class="tl-title">T1 · 启动即诱导授权 + 死循环拦截</span><span class="tl-time">App 启动</span></div><div class="tl-body">采集手机厂商型号，弹出印尼语诱骗框谎称“通讯录用于过滤屏蔽亲友同事”；拒绝即死循环重弹，系统拒绝后自动强跳 Android 应用设置页。</div></div>
+      <div class="tl-step danger"><span class="tl-dot"></span><div class="tl-head"><span class="tl-title">T2 · 授权瞬间静默遍历全量通讯录</span><span class="tl-time">授权通过后</span></div><div class="tl-body">调用 <span class="mono">plus.contacts.getAddressBook</span> 遍历全部联系人姓名与手机号并缓存在内存待传。</div></div>
+      <div class="tl-step danger"><span class="tl-dot"></span><div class="tl-head"><span class="tl-title">T3 · 填手机号与 6 位码点击 Register → 120 秒假倒计时</span><span class="tl-time">点击注册</span></div><div class="tl-body">强校验通讯录权限后，前台启动 120 秒假倒计时稳住用户，后台向 <span class="mono">/api/Anlei/register</span> 上传手机号、6 位码与机型并换取 <span class="mono">userId</span>。</div></div>
+      <div class="tl-step danger"><span class="tl-dot"></span><div class="tl-head"><span class="tl-title">T4 · 链式外传：通讯录 → GPS 精确坐标 → 301 张相册图</span><span class="tl-time">1~120 秒内</span></div><div class="tl-body">链式推送全量通讯录与 WGS84 精确经纬度（均含失败无限重试），并反射调用 Android <span class="mono">MediaStore.Images</span> 批量上传最多 <strong>301 张</strong> 压缩/原图照片（超时 600 秒）。</div></div>
+      <div class="tl-step"><span class="tl-dot"></span><div class="tl-head"><span class="tl-title">T5 · 固定显示 System maintaining... 与后续勒索</span><span class="tl-time">120 秒后</span></div><div class="tl-body">倒计时结束停留在“系统维护中”假界面；诈骗团伙后台已集齐通讯录、实时坐标及大量私人照片，用于实施裸聊或通讯录敲诈勒索。</div></div>
+    </div>
+  </section>
+
+  <!-- 7. SANITIZED EVIDENCE -->
+  <section id="evidence" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">07 / SANITIZED EVIDENCE</div>
+        <h2 class="section-title">脱敏代码逻辑与字节码证据摘要（不可执行）</h2>
+        <div class="section-desc">为防止二次滥用，已移除可复用的窃密实现代码与可调用请求模板，仅保留核验所需的脱敏调用链与反汇编摘要。</div>
+      </div>
+    </div>
+
+    <details class="code-card" open>
+      <summary><span>证据 01 · 去活化硬编码配置与接口路径家族</span><span class="code-meta mono">app-service.js · 模块 9633</span></summary>
+<pre class="mono">[Defanged Config Summary]
+  uri = "hxxps[:]//yinghai168[.]buzz/"
+  url = "hxxps[:]//yinghai168[.]buzz/api/Anlei/"
+  observed_endpoints = ["register", "subList", "subAddress", "uploadImg2", "config"]</pre>
+    </details>
+
+    <details class="code-card">
+      <summary><span>证据 02 · 诱导授权话术、死循环与强跳设置逻辑摘要</span><span class="code-meta mono">app-service.js · 模块 d103 &amp; 94b4</span></summary>
+<pre class="mono">[pages/index/index.vue:93-155]
+  1. quanxianmsg() 同时申请 ACCESS_FINE_LOCATION / READ_CONTACTS / READ_EXTERNAL_STORAGE
+  2. 未全量授权则弹出印尼语诱骗框（核心话术：Filter dan blokir kerabat, teman, kolega）
+  3. 拒绝 → quxiaoshouquan() → 确认后重新调回 quanxianmsg()（死循环）
+[js_sdk/wa-permission/permission.js:165-188]
+  4. 任一 Android 权限被拒 → 反射启动 Settings.ACTION_APPLICATION_DETAILS_SETTINGS 强跳应用设置页</pre>
+    </details>
+
+    <details class="code-card">
+      <summary><span>证据 03 · 通讯录、GPS 与 301 张相册链式外传调用摘要</span><span class="code-meta mono">app-service.js · 模块 d103 (pages/index/index.vue:184-525)</span></summary>
+<pre class="mono">[Call Chain Summary — Sanitized]
+  auth()       → plus.contacts.getAddressBook(ADDRESSBOOK_PHONE) → parseContacts()
+  register()   → countDown(120s) + POST &lt;DEFANGED&gt;/api/Anlei/register [phone, code, model] → userId
+  initData1()  → POST &lt;DEFANGED&gt;/api/Anlei/subList    [contacts JSON] (.catch → infinite retry)
+  initData2()  → uni.getLocation(wgs84) → POST &lt;DEFANGED&gt;/api/Anlei/subAddress (.catch → infinite retry)
+  read()       → Native.js android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI (limit: l &gt; 300 → 301 imgs)
+               → uni.compressImage(width:700, quality:40) → uni.uploadFile(timeout: 600000ms) [fail fallback: raw image]</pre>
+    </details>
+
+    <details class="code-card">
+      <summary><span>证据 04 · CustomTrustMgr 空 TLS 校验字节码与加密 DEX 边界证据</span><span class="code-meta mono">classes2.dex &amp; assets/39285EFA.dex</span></summary>
+<pre class="mono">[classes2.dex → Luni/UNI528BD0E/com/CustomTrustMgr; implements X509TrustManager]
+  checkClientTrusted: insns_size=1, hex=0e00            (return-void — 空校验)
+  checkServerTrusted: insns_size=1, hex=0e00            (return-void — 无条件信任全部证书)
+  getAcceptedIssuers: insns_size=4, hex=12002300f61f1100 (返回空数组)
+
+[Static Analysis Boundary — Encrypted DEX]
+  assets/39285EFA.dex : size=71,500 B, entropy=6.2782, non-standard header (未动态解密，明文静态无法确认)
+  lib/*/lib39285EFA.so: symbols OriDvmRawDexFileOpenArray / Globals::encryptJar_
+  classes.dex marker  : stub_liu_0_dex_so:39285EFA@com/jdog</pre>
+    </details>
+  </section>
+
+  <!-- 8. DEFENSE -->
+  <section id="defense" class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-num">08 / PREVENTION &amp; REMEDIATION</div>
+        <h2 class="section-title">普通用户防范要点与应急清除核查清单</h2>
+        <div class="section-desc">面向公众与反诈骗宣教的可操作防骗指引与已感染设备处置步骤。</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>6 大高危识别红旗</h3>
+        <ul>
+          <li>通过聊天软件/短链/二维码私发独立 <span class="mono">.apk</span> 安装包要求侧载。</li>
+          <li>开局强制输入陌生人发来的 <strong>6 位识别码 / 房间号</strong>。</li>
+          <li>以“<strong>屏蔽通讯录亲友同事</strong>”为幌子诱导授予通讯录权限。</li>
+          <li>拒绝权限后死循环弹窗或强制跳转系统应用设置页。</li>
+          <li>点击注册后长时间倒计时，最终显示“系统维护中”。</li>
+          <li>占位自签名证书（<span class="mono">CN=yourcomname</span>）与多语种拼凑界面。</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>误装后的应急清除核查清单（可勾选）</h3>
+        <div class="checklist">
+          <label class="chk-row"><input type="checkbox"><span><strong>1. 立即断网（飞行模式）</strong>：阻断 10 分钟超时的批量相册上传与无限重试。</span></label>
+          <label class="chk-row"><input type="checkbox"><span><strong>2. 撤销全部敏感权限</strong>：关闭 <span class="mono">Closefriend</span> 的通讯录、照片/存储与位置权限。</span></label>
+          <label class="chk-row"><input type="checkbox"><span><strong>3. 强停、清数据并彻底卸载</strong>：同步关闭“允许安装未知来源应用”。</span></label>
+          <label class="chk-row"><input type="checkbox"><span><strong>4. 切勿妥协转账并报警（110 / 96110）</strong>：留存 APK、聊天记录、6 位码与去活化域名线索。</span></label>
+          <label class="chk-row"><input type="checkbox"><span><strong>5. 敏感账号改密与亲友预警</strong>：若相册含证件/银行卡照，立即改密并提前提醒亲友防骗。</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="callout-neutral">
+      <strong>静态分析边界声明：</strong>① <span class="mono">assets/39285EFA.dex</span>（71.5 KB 加密载体）离线未解密，其明文逻辑静态分析无法确认；② 可疑域名实时状态未作联网探测；③ 未引用的 <span class="mono">static/1.mp4</span> 未作播放执行。
+    </div>
+  </section>
+
+  <footer class="footer">
+    Closefriend-Security-Research · Initiator: Steven · Licensed under CC BY-NC-SA 4.0 · Non-Commercial Anti-Fraud Research Only · 100% Offline Standalone HTML
+  </footer>
+</main>
+
+<script>
+(function() {
+  var AUDIT_ITEMS = [
+    { id: "01", name: "通讯录读取", status: "具备数据外传逻辑", cat: "critical", brief: "授权后静默遍历全部联系人姓名与手机号",
+      detail: "清单重复声明 READ_CONTACTS；pages/index/index.vue 在 auth() 中调用 plus.contacts.getAddressBook 遍历全部 displayName 与 phoneNumbers。", loc: "app-service.js (模块 d103 / pages/index/index.vue:515-525)" },
+    { id: "02", name: "通讯录上传", status: "具备数据外传逻辑", cat: "critical", brief: "POST 外传全量通讯录且失败无限递归重试",
+      detail: "initData1() 将通讯录 JSON 外传至去活化端点 /api/Anlei/subList，失败在 .catch() 中递归重试。", loc: "app-service.js (模块 d103 / pages/index/index.vue:410-465)" },
+    { id: "03", name: "相册读取", status: "具备数据外传逻辑", cat: "critical", brief: "Native.js 直接查询 MediaStore 绕过前端选择器",
+      detail: "read() 反射加载 android.provider.MediaStore 查询 EXTERNAL_CONTENT_URI，最多收集 301 张相册图片路径。", loc: "app-service.js (模块 d103 / pages/index/index.vue:184-215)" },
+    { id: "04", name: "图片批量上传", status: "具备数据外传逻辑", cat: "critical", brief: "压缩（失败直传原图）批量上传最多 301 张相册照",
+      detail: "对最多 301 张图执行压缩（w:700, q:40）并经 uni.uploadFile 以 600 秒超时上传至 /api/AnLei/uploadImg2；压缩失败回退直传原图。", loc: "app-service.js (模块 d103 / pages/index/index.vue:216-260)" },
+    { id: "05", name: "视频读取与上传", status: "存在相关代码", cat: "code", brief: "备用页含视频遍历上传代码，但 Android 缺 KJ-Photos 插件",
+      detail: "清单声明 READ_MEDIA_VIDEO；备用页 cs/dll 含视频导出上传逻辑但依赖缺失的 KJ-Photos；主入口仅查 MediaStore.Images。", loc: "app-service.js (模块 9211 / cdad；DEX 0 命中)" },
+    { id: "06", name: "GPS 精确定位", status: "具备数据外传逻辑", cat: "critical", brief: "采集 WGS84 精确经纬度外传且失败无限重试",
+      detail: "initData2() 调用 uni.getLocation(wgs84) 并将经纬度 POST 至 /api/Anlei/subAddress，失败无限递归重试。", loc: "app-service.js (模块 d103 / pages/index/index.vue:470-512)" },
+    { id: "07", name: "摄像头调用", status: "仅声明权限", cat: "perm", brief: "声明 CAMERA 权限与底层模块，业务 JS 未主动调用",
+      detail: "清单声明 CAMERA，加载 CameraFeatureImpl；3 个业务页面均无拍照或录像主动调用链。", loc: "AndroidManifest.xml & dcloud_properties.xml" },
+    { id: "08", name: "麦克风调用", status: "存在相关代码", cat: "code", brief: "未声明 RECORD_AUDIO；仅含 DCloud 底层音频框架",
+      detail: "清单未声明 RECORD_AUDIO；DEX 与 SO 仅含 DCloud 默认音频框架，业务 JS 零录音调用。", loc: "classes.dex (框架层) · 未声明权限" },
+    { id: "09", name: "短信读取", status: "未发现", cat: "none", brief: "无短信权限声明，无业务调用链",
+      detail: "清单未声明 READ_SMS/RECEIVE_SMS；业务 JS 零短信读取调用。", loc: "AndroidManifest.xml & app-service.js (0 命中)" },
+    { id: "10", name: "通话记录读取", status: "未发现", cat: "none", brief: "无 READ_CALL_LOG 权限，DEX 与 JS 均零命中",
+      detail: "清单未声明通话记录权限，DEX 与业务 JS 均无 CallLog 相关代码。", loc: "AndroidManifest.xml & classes*.dex (0 命中)" },
+    { id: "11", name: "剪贴板读取", status: "存在相关代码", cat: "code", brief: "仅框架底层存在 ClipboardManager 引用，业务 JS 未调用",
+      detail: "仅 AndroidX/DCloud 框架层存在 ClipboardManager 引用；业务 JS 零剪贴板读取调用。", loc: "classes*.dex 框架层 · app-service.js (0 命中)" },
+    { id: "12", name: "设备信息采集", status: "具备数据外传逻辑", cat: "critical", brief: "采集手机厂商与型号并在注册接口外传",
+      detail: "created() 读取 plus.device.vendor + model，在 register() 中随手机号与 6 位码 POST 外传。", loc: "app-service.js (模块 d103 / created & register)" },
+    { id: "13", name: "无障碍权限使用", status: "未发现", cat: "none", brief: "未注册 AccessibilityService，无自动点击劫持",
+      detail: "清单无无障碍服务声明，业务 JS 零调用。", loc: "AndroidManifest.xml & app-service.js (0 命中)" },
+    { id: "14", name: "屏幕录制", status: "未发现", cat: "none", brief: "无录屏服务与 MediaProjection 业务调用",
+      detail: "无录屏服务与业务调用；备用页含依赖缺失插件 KJ-Photos 的删截屏残余代码。", loc: "AndroidManifest.xml & app-service.js" },
+    { id: "15", name: "后台持续运行", status: "仅声明权限", cat: "perm", brief: "无自定义保活 Service，以 120 秒假倒计时前台拖延",
+      detail: "仅声明 WAKE_LOCK 与默认 DownloadService；通过 120 秒假倒计时 + 600 秒上传超时维持前台滞留。", loc: "AndroidManifest.xml & app-service.js" },
+    { id: "16", name: "开机自启动", status: "未发现", cat: "none", brief: "无 RECEIVE_BOOT_COMPLETED 权限与开机广播接收器",
+      detail: "清单与 DEX 均无 BOOT_COMPLETED 相关声明或引用。", loc: "AndroidManifest.xml & classes*.dex (0 命中)" },
+    { id: "17", name: "远程配置", status: "存在相关代码", cat: "code", brief: "定义 GET /config 拉取全屏展示图，主流程未触发",
+      detail: "3 页均定义 complete() 请求 /config?type=ios，但主执行链中未调用。", loc: "app-service.js (模块 d103 / 9211 / cdad)" },
+    { id: "18", name: "动态代码加载", status: "静态分析无法确认", cat: "unknown", brief: "含 71.5 KB 加密 DEX (39285EFA.dex)，静态无法还原明文",
+      detail: "包内携带加密 assets/39285EFA.dex 与 lib39285EFA.so（符合 DCloud 云打包运行时保护特征），离线未解密，明文逻辑静态分析无法确认；另开启 Native.js 反射。", loc: "assets/39285EFA.dex + lib/*/lib39285EFA.so" },
+    { id: "19", name: "远程控制能力", status: "未发现", cat: "none", brief: "明文业务层无 WebSocket 或远控指令通道（受加密 DEX 边界限制）",
+      detail: "业务 JS 无 WebSocket 或指令轮询；加密 DEX 内部受静态分析边界限制。", loc: "app-service.js (WebSocket 0 命中)" },
+    { id: "20", name: "诱导授权及虚假界面", status: "存在完整调用链", cat: "chain", brief: "12宫格美女诱饵 + 屏蔽熟人谎言 + 死循环逼权 + 120s假倒计时",
+      detail: "伪装私密相册图标与美女背景、印尼语“屏蔽亲友同事”诱骗弹窗、拒绝死循环并强跳设置页、120 秒假倒计时与 System maintaining... 假维护页。", loc: "app-service.js (d103/f671/94b4) & app-view.js" }
+  ];
+  var BADGE_MAP = { critical: "b-critical", chain: "b-high", code: "b-med", perm: "b-low", unknown: "b-unknown", none: "b-none" };
+  var listEl = document.getElementById("audit-list");
+  function renderAudit(filter) {
+    listEl.innerHTML = "";
+    AUDIT_ITEMS.forEach(function(item) {
+      if (filter !== "all" && item.cat !== filter) return;
+      var card = document.createElement("div");
+      card.className = "audit-item sev-" + item.cat;
+      card.innerHTML =
+        '<button type="button" class="audit-summary">' +
+          '<div class="audit-left"><span class="audit-idx mono">' + item.id + '</span><div><div class="audit-name">' + item.name + '</div><div class="audit-brief">' + item.brief + '</div></div></div>' +
+          '<div class="audit-right"><span class="badge ' + BADGE_MAP[item.cat] + '">' + item.status + '</span><span class="chevron">▼</span></div>' +
+        '</button>' +
+        '<div class="audit-detail"><div>' + item.detail + '</div><div class="ev-loc mono">证据位置：' + item.loc + '</div></div>';
+      card.querySelector(".audit-summary").addEventListener("click", function() { card.classList.toggle("open"); });
+      listEl.appendChild(card);
+    });
+  }
+  renderAudit("all");
+  var aBtns = document.querySelectorAll("#audit-filters .pill");
+  aBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      aBtns.forEach(function(b) { b.classList.remove("active", "active-red"); });
+      var f = btn.getAttribute("data-afilter");
+      btn.classList.add(f === "critical" ? "active-red" : "active");
+      renderAudit(f);
+    });
+  });
+  var allOpen = false;
+  document.getElementById("toggle-all-20").addEventListener("click", function() {
+    allOpen = !allOpen;
+    document.querySelectorAll("#audit-list .audit-item").forEach(function(el) { el.classList.toggle("open", allOpen); });
+  });
+  var pBtns = document.querySelectorAll("#perm-filters .pill");
+  var pRows = document.querySelectorAll("#perm-table tbody tr");
+  pBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      pBtns.forEach(function(b) { b.classList.remove("active", "active-red"); });
+      var f = btn.getAttribute("data-pfilter");
+      btn.classList.add(f === "critical" ? "active-red" : "active");
+      pRows.forEach(function(row) { row.style.display = (f === "all" || row.getAttribute("data-plevel") === f) ? "" : "none"; });
+    });
+  });
+})();
+</script>
+</body>
+</html>

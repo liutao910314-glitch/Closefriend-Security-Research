@@ -1,0 +1,26 @@
+# NOTICE / 版权归属与第三方声明
+
+Project: **Closefriend-Security-Research** (Closefriend 诈骗软件结构与隐私安全研究)  
+Initiator: **Steven**  
+Copyright © 2026 Steven.
+
+---
+
+## 1. Original Research & Authorship / 原创内容声明
+All original security audit narratives, risk matrices, original architecture/module/data-flow SVG diagrams, interactive offline dashboard templates, defensive static auditing scripts (`detection/static_apk_auditor.py`), and detection rules (`detection/*.yar`, `detection/iocs.json`) are original works created for this public-interest anti-fraud project and are governed by the dual non-commercial licensing policy in `LICENSE` (`CC BY-NC-SA 4.0` for documentation/reports/diagrams; `NC-DSAL 1.0` for original defensive tools/rules).
+
+## 2. Factual Evidence & Security Indicators / 事实性证据与安全指标说明
+This repository documents factual forensic observations extracted from offline static analysis of a suspected fraudulent Android package (`Closefriend.apk.1`), including:
+- Cryptographic file hashes (SHA-256, SHA-1, MD5);
+- Public X.509 certificate metadata and fingerprints;
+- Android manifest permission names and component names;
+- Defanged network indicators (`hxxps[:]//...`);
+- Heavily sanitized, non-executable structural code excerpts included solely for evidentiary, educational, and defensive commentary.
+
+**No copyright is claimed** over uncopyrightable facts, cryptographic hashes, standard Android API identifiers, or third-party code snippets referenced strictly for security research and public warning.
+
+## 3. Third-Party Frameworks & Trademarks / 第三方框架与商标声明
+This research mentions third-party frameworks, SDKs, libraries, and platforms (such as Android, DCloud Uni-app / HBuilderX / Weex, Vue, OkHttp, Facebook Fresco, Glide, Breakpad, Soul, etc.) purely for technical identification and defensive analysis.
+- All trademarks, service marks, and product names remain the property of their respective owners.
+- Mention of any legitimate framework or third-party platform (such as DCloud Uni-app or Soul) does **not** imply endorsement, affiliation, or wrongdoing by those legitimate vendors; malicious actors frequently abuse legitimate cross-platform frameworks and mimic well-known app visuals to disguise fraudulent apps.
+- No complete copyrighted third-party source code is redistributed in this repository.

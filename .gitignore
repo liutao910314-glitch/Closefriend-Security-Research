@@ -1,0 +1,68 @@
+# ==========================================================
+# STRICT SAFETY IGNORE RULES — NEVER COMMIT MALWARE OR PII
+# ==========================================================
+
+# Android binaries, packages, bytecode, native libraries
+*.apk
+*.apk.*
+*.aab
+*.xapk
+*.apks
+*.dex
+*.odex
+*.vdex
+*.art
+*.so
+*.arsc
+*.jar
+*.class
+*.smali
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+*.RSA
+*.DSA
+*.EC
+
+# Unpacked sample / raw decompiled / media dumps
+apk_extract/
+extracted/
+decompiled/
+samples/
+raw_evidence/
+Closefriend_Audit/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.gif
+*.jpg
+*.jpeg
+*.png
+!diagrams/*.png
+*.webp
+*.ogg
+*.mp3
+*.wav
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+
+# Secrets, env, logs, temp
+.env
+.env.*
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

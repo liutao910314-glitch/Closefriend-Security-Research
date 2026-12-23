@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 365" width="1080" height="365" role="img" aria-label="Closefriend Privacy Exfiltration Data Flow">
+  <defs>
+    <marker id="df-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D92D20"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="365" rx="14" fill="#FAFAFB"/>
+
+  <text x="24" y="26" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="700" fill="#6E6E73">1. 本地敏感隐私源 / Local PII Sources</text>
+  <text x="330" y="26" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="700" fill="#6E6E73">2. 采集封装与重试策略 / Harvesting Logic</text>
+  <text x="680" y="26" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="700" fill="#D92D20">3. 去活化外传端点 / Defanged Endpoints</text>
+
+  <!-- Row 1 -->
+  <rect x="20" y="42" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="34" y="66" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700" fill="#1D1D1F">输入表单 + 设备型号</text>
+  <text x="34" y="86" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6B7280">phone / inviteCode / vendor+model</text>
+  <line x1="265" y1="74" x2="326" y2="74" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="330" y="42" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/>
+  <text x="344" y="66" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700" fill="#991B1B">register() · 启动 120s 假倒计时</text>
+  <text x="344" y="86" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#4B5563">{phone, code, data:model, bright:true}</text>
+  <line x1="615" y1="74" x2="676" y2="74" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="680" y="42" width="380" height="64" rx="10" fill="#D92D20"/>
+  <text x="694" y="66" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">POST hxxps[:]//yinghai168[.]buzz/api/Anlei/register</text>
+  <text x="694" y="86" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#FEE2E2">返回 userId 主键 → 链式触发后续 3 条外传管道</text>
+
+  <!-- Row 2 -->
+  <rect x="20" y="122" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+  <text x="34" y="146" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700" fill="#D92D20">全量手机通讯录</text>
+  <text x="34" y="166" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6B7280">plus.contacts.getAddressBook</text>
+  <line x1="265" y1="154" x2="326" y2="154" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="330" y="122" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/>
+  <text x="344" y="146" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700" fill="#991B1B">parseContacts() → initData1()</text>
+  <text x="344" y="166" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#4B5563">全量 [{name, number}] · 失败无限重试</text>
+  <line x1="615" y1="154" x2="676" y2="154" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="680" y="122" width="380" height="64" rx="10" fill="#18181B"/>
+  <text x="694" y="146" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#FCA5A5">POST .../api/Anlei/subList (JSON)</text>
+  <text x="694" y="166" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#D4D4D8">字段类别：phone + userId + 全量联系人列表</text>
+
+  <!-- Row 3 -->
+  <rect x="20" y="202" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+  <text x="34" y="226" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700" fill="#D92D20">精确 GPS 定位坐标</text>
+  <text x="34" y="246" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6B7280">uni.getLocation({type:"wgs84"})</text>
+  <line x1="265" y1="234" x2="326" y2="234" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="330" y="202" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/>
+  <text x="344" y="226" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700" fill="#991B1B">initData2() · 链式触发</text>
+  <text x="344" y="246" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#4B5563">采集 WGS84 经纬度 · 失败无限重试</text>
+  <line x1="615" y1="234" x2="676" y2="234" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="680" y="202" width="380" height="64" rx="10" fill="#18181B"/>
+  <text x="694" y="226" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#FCA5A5">POST .../api/Anlei/subAddress (JSON)</text>
+  <text x="694" y="246" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#D4D4D8">字段类别：userId + phone + longitude/latitude</text>
+
+  <!-- Row 4 -->
+  <rect x="20" y="282" width="245" height="64" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+  <text x="34" y="306" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700" fill="#D92D20">手机相册照片（≤301 张）</text>
+  <text x="34" y="326" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6B7280">MediaStore.Images.EXTERNAL_URI</text>
+  <line x1="265" y1="314" x2="326" y2="314" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="330" y="282" width="285" height="64" rx="10" fill="#FEF3F2" stroke="#FECDCA"/>
+  <text x="344" y="306" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700" fill="#991B1B">read() · 压缩(w:700,q:40)或原图</text>
+  <text x="344" y="326" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#4B5563">循环并发 uni.uploadFile · 超时 600 秒</text>
+  <line x1="615" y1="314" x2="676" y2="314" stroke="#D92D20" stroke-width="1.8" marker-end="url(#df-red)"/>
+  <rect x="680" y="282" width="380" height="64" rx="10" fill="#18181B"/>
+  <text x="694" y="306" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#FCA5A5">POST .../api/AnLei/uploadImg2 (Multipart)</text>
+  <text x="694" y="326" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#D4D4D8">字段类别：二进制图片文件 + phone + userId</text>
+</svg>

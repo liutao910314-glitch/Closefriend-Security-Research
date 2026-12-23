@@ -1,0 +1,78 @@
+# Licensing Policy / 授权许可协议
+
+**Closefriend-Security-Research** (Closefriend 诈骗软件结构与隐私安全研究)  
+Project Initiator / 项目发起人：Steven  
+Copyright © 2026 Steven. All rights reserved except as explicitly granted below.
+
+---
+
+## Overview / 授权结构总览
+
+This project does **NOT** adopt MIT, Apache-2.0, GPL, or any license permitting commercial use.  
+Instead, this repository applies a **dual non-commercial licensing structure** according to asset category:
+
+1. **Part A — Documentation, Research Reports, Diagrams, and Visual Dashboard**  
+   (`README.md`, `README_EN.md`, `docs/`, `diagrams/`, `reports/`, `dashboard/`, and descriptive commentary in `evidence/`):  
+   Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**.
+2. **Part B — Original Defensive Analysis Software, Detection Scripts, and Rules**  
+   (`detection/`):  
+   Licensed under the **Non-Commercial Defensive Source-Available License (NC-DSAL 1.0)** set forth in Part B below.
+3. **Part C — Exclusions & Third-Party / Factual Material**  
+   See `NOTICE` for strict separation of original copyrightable research, factual forensic indicators (hashes, defanged indicators, permission names), and third-party names/references. No copyright is claimed over third-party material or uncopyrightable facts.
+
+> **Transparency Notice / 重要声明**：Legal licenses establish legally binding permissions and prohibitions under applicable law, but a software or content license alone cannot technically prevent unauthorized misuse. Any violation of these terms terminates all granted rights automatically.
+
+---
+
+## Part A: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+
+Applies to all original documentation, analysis write-ups, original architecture/data-flow/module diagrams, research reports, and visual report templates in this repository.
+
+Full legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Under **CC BY-NC-SA 4.0**, you are free to:
+- **Share** — copy and redistribute the material in any medium or format for non-commercial purposes;
+- **Adapt** — remix, transform, and build upon the material for non-commercial purposes;
+
+Under the following mandatory conditions:
+- **Attribution (BY)** — You must give appropriate credit to **Steven (Closefriend-Security-Research)**, provide a link to the license, and indicate if changes were made.
+- **NonCommercial (NC)** — You may **NOT** use the material for commercial purposes, commercial advantage, or monetary compensation.
+- **ShareAlike (SA)** — If you remix, transform, or build upon the material, you must distribute your contributions under the same **CC BY-NC-SA 4.0** license.
+- **No additional restrictions** — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+
+---
+
+## Part B: Non-Commercial Defensive Source-Available License (NC-DSAL 1.0)
+
+Applies to all original defensive analysis scripts, static audit utilities, and detection rule sets created by the project initiator in `detection/`.
+
+### 1. Permitted Uses / 允许的使用范围
+Subject to strict compliance with Section 2 (Prohibited Uses) and Section 3 (Conditions), permission is hereby granted, free of charge, to view, copy, run, modify, and redistribute the original defensive source code and rules solely for:
+1. Non-commercial security research (非商业性安全研究);
+2. Public-interest anti-fraud awareness and education (公益反诈骗宣传与非商业性教学);
+3. Personal study and learning (个人学习);
+4. Defensive security analysis, detection, and incident response (防御性安全研究与检测);
+5. Non-commercial community collaboration (非商业性社区协作).
+
+### 2. Strictly Prohibited Uses / 明确禁止的用途
+Without prior express written authorization from the rights holder (**Steven**), you are **strictly prohibited** from using any part of this project (documentation, reports, diagrams, code, or rules) for:
+1. **Any commercial use** (任何形式的商业使用);
+2. **Packaging, bundling, or selling** the research findings, reports, or tools (将研究成果打包出售);
+3. **Incorporating into paid products or paid services**, including commercial SaaS, paid threat-intelligence feeds, paid courses, or commercial consulting deliverables (用于收费产品或收费服务);
+4. **Commercial software development** (用于商业化软件开发);
+5. **Fraud, extortion, blackmail, or social engineering attacks** (用于诈骗、敲诈勒索);
+6. **Illegal acquisition, harvesting, trafficking, or abuse of personal information** (用于非法获取个人信息);
+7. **Developing, modifying, repackaging, or improving malware, spyware, or trojans** (用于开发或改进恶意软件);
+8. **Unauthorized surveillance, tracking, or covert data collection** (用于未经授权的监控和数据采集);
+9. **Any other activity that violates personal privacy or applicable laws** (用于其他侵犯个人隐私或违法活动).
+
+### 3. Conditions / 使用条件
+- Retain this `LICENSE`, `NOTICE`, and `DISCLAIMER.md` intact in all copies or substantial portions.
+- Clearly attribute the original author (**Steven**) and project (**Closefriend-Security-Research**).
+- Any modified version of the defensive tools redistributed for non-commercial purposes must be distributed under these same non-commercial restrictions and clearly mark all modifications.
+
+### 4. Automatic Termination / 自动终止
+Any breach of Section 2 or Section 3 immediately and automatically terminates all rights granted under this license.
+
+### 5. Disclaimer of Warranty & Limitation of Liability / 免责条款
+THE MATERIALS AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE MATERIALS OR THEIR USE.

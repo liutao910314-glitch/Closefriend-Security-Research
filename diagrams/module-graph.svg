@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 390" width="1080" height="390" role="img" aria-label="Closefriend Module Relationship Graph">
+  <defs>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D92D20"/>
+    </marker>
+    <marker id="m-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9CA3AF"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="390" rx="14" fill="#FAFAFB"/>
+
+  <rect x="20" y="130" width="150" height="72" rx="10" fill="#18181B"/>
+  <text x="35" y="156" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" fill="#FFFFFF">main.js (7bc1)</text>
+  <text x="35" y="174" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#D4D4D8">挂载 $request</text>
+  <text x="35" y="190" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#A1A1AA">入口 pages/index</text>
+
+  <rect x="215" y="34" width="235" height="145" rx="12" fill="#FEF3F2" stroke="#D92D20" stroke-width="2"/>
+  <text x="231" y="58" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" fill="#D92D20">pages/index/index.vue</text>
+  <text x="231" y="78" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#1D1D1F">1. created() → 诱导弹窗逼权</text>
+  <text x="231" y="96" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#1D1D1F">2. auth() → 静默读全量通讯录</text>
+  <text x="231" y="114" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#1D1D1F">3. start() → 120s 假注册倒计时</text>
+  <text x="231" y="132" font-family="-apple-system,PingFang SC,sans-serif" font-size="11.5" fill="#1D1D1F">4. 链式外传：通讯录 / GPS / 相册</text>
+  <text x="231" y="150" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#991B1B">Native.js 反射 MediaStore (≤301)</text>
+  <text x="231" y="166" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#6B7280">complete() 远程配置接口未触发</text>
+
+  <rect x="215" y="218" width="235" height="68" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-dasharray="5 3"/>
+  <text x="231" y="241" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#4B5563">pages/cs/index.vue (9211)</text>
+  <text x="231" y="259" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#6B7280">模板测试页（主入口未跳转）</text>
+  <text x="231" y="274" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#6B7280">依赖缺失的 KJ-Photos 插件</text>
+
+  <rect x="215" y="302" width="235" height="68" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-dasharray="5 3"/>
+  <text x="231" y="325" font-family="ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#4B5563">pages/dll/index.vue (cdad)</text>
+  <text x="231" y="343" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#6B7280">中文假注册页（主入口未跳转）</text>
+  <text x="231" y="358" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#6B7280">含删截屏残余代码（缺插件）</text>
+
+  <rect x="515" y="26" width="235" height="74" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+  <text x="530" y="49" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" fill="#1D1D1F">permission.js (94b4)</text>
+  <text x="530" y="68" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#4B5563">requestAndroidPermission</text>
+  <text x="530" y="84" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#D92D20">被拒即强跳系统应用设置页</text>
+
+  <rect x="515" y="118" width="235" height="74" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+  <text x="530" y="141" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" fill="#1D1D1F">Http.js + Config (9633)</text>
+  <text x="530" y="160" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#4B5563">封装 uni.request (JSON POST)</text>
+  <text x="530" y="176" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#D92D20">hxxps[:]//yinghai168[.]buzz/</text>
+
+  <rect x="515" y="210" width="235" height="74" rx="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.5"/>
+  <text x="530" y="233" font-family="-apple-system,PingFang SC,sans-serif" font-size="12.5" font-weight="700" fill="#1D1D1F">Android 系统原生能力</text>
+  <text x="530" y="252" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#4B5563">plus.contacts / getLocation</text>
+  <text x="530" y="268" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#4B5563">MediaStore + uploadFile(600s)</text>
+
+  <rect x="515" y="302" width="235" height="68" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-dasharray="5 3"/>
+  <text x="530" y="325" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700" fill="#6B7280">KJ-Photos 插件（本包缺失）</text>
+  <text x="530" y="343" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#9CA3AF">DEX 与属性配置均 0 命中</text>
+  <text x="530" y="358" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#9CA3AF">用于同源 iOS 打包版本</text>
+
+  <rect x="815" y="76" width="245" height="106" rx="12" fill="#FEF3F2" stroke="#D92D20" stroke-width="2"/>
+  <text x="831" y="100" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" fill="#D92D20">CustomTrustMgr (DEX2)</text>
+  <text x="831" y="120" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#991B1B">checkServerTrusted = 0e00</text>
+  <text x="831" y="138" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#991B1B">usesCleartextTraffic = true</text>
+  <text x="831" y="156" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" fill="#4B5563">禁用 TLS 校验 · 无业务加密</text>
+  <text x="831" y="172" font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="700" fill="#1D1D1F">无鉴权 Token 直传明文载荷</text>
+
+  <rect x="815" y="218" width="245" height="86" rx="12" fill="#18181B"/>
+  <text x="831" y="242" font-family="-apple-system,PingFang SC,sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">可疑外传端点（去活化）</text>
+  <text x="831" y="262" font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#FCA5A5">yinghai168[.]buzz</text>
+  <text x="831" y="280" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#D4D4D8">register / subList / subAddress</text>
+  <text x="831" y="295" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#D4D4D8">/api/AnLei/uploadImg2</text>
+
+  <path d="M 170 156 L 213 115" stroke="#D92D20" stroke-width="2" fill="none" marker-end="url(#m-red)"/>
+  <path d="M 170 180 L 213 245" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+  <path d="M 170 192 L 213 325" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+  <path d="M 450 75 L 513 62" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+  <path d="M 450 112 L 513 150" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+  <path d="M 450 148 L 513 242" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+  <path d="M 450 262 L 513 330" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+  <path d="M 450 338 L 513 338" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-gray)"/>
+  <path d="M 750 154 L 813 130" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+  <path d="M 750 248 L 813 255" stroke="#D92D20" stroke-width="1.8" fill="none" marker-end="url(#m-red)"/>
+  <path d="M 938 182 L 938 216" stroke="#D92D20" stroke-width="2" fill="none" marker-end="url(#m-red)"/>
+</svg>

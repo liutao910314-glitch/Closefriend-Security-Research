@@ -1,0 +1,60 @@
+{
+  "project": "Closefriend-Security-Research",
+  "version": "1.0.0",
+  "date": "2026-12-23",
+  "license": "NC-DSAL-1.0 (Non-Commercial Defensive Use Only)",
+  "notice": "All network indicators are defanged for safety. Do NOT connect to or probe suspicious hosts without authorization.",
+  "sample": {
+    "app_name": "Closefriend",
+    "package_name": "uni.UNI528BD0E.com",
+    "uni_app_id": "__UNI__528BD0E",
+    "version_name": "1.1.0",
+    "version_code": 110,
+    "file_size_bytes": 35859453,
+    "hashes": {
+      "sha256": "E75464FD3F272EEEB5742CB2D15AF1E96E6E48B4D08EAB056019E936883D68AA",
+      "sha1": "713D53A4D16014054CA88C54C682939DA6313A02",
+      "md5": "D0003B10B835BB22FBDD8DE7193A231A"
+    },
+    "certificate": {
+      "subject": "CN=yourcomname, OU=IT, O=yourcomname, C=CN",
+      "serial": "483cd60a",
+      "valid_from": "2026-03-16T11:09:53+08:00",
+      "valid_until": "2126-02-20T11:09:53+08:00",
+      "sha256": "5B:06:F3:D7:AE:4E:A6:8D:FF:19:9F:47:37:71:75:31:F0:4C:22:91:0A:60:E5:84:59:A1:64:EE:F5:F4:13:D9",
+      "sha1": "CA:57:11:FF:3B:5B:8D:BC:82:1B:FC:25:29:80:D9:7F:F0:E9:D4:9D"
+    }
+  },
+  "defanged_network_indicators": [
+    {
+      "type": "domain",
+      "value": "yinghai168[.]buzz",
+      "context": "Hardcoded data exfiltration host in app-service.js module 9633"
+    },
+    {
+      "type": "url_prefix",
+      "value": "hxxps[:]//yinghai168[.]buzz/api/Anlei/",
+      "context": "Anlei-family API endpoint prefix"
+    }
+  ],
+  "observed_api_path_patterns": [
+    "/api/Anlei/register",
+    "/api/Anlei/subList",
+    "/api/Anlei/subAddress",
+    "/api/AnLei/uploadImg2",
+    "/config"
+  ],
+  "high_risk_behaviors_confirmed": [
+    "full_contacts_read_and_exfiltration",
+    "mediastore_batch_gallery_harvest_up_to_301_images",
+    "wgs84_gps_location_exfiltration",
+    "device_vendor_model_exfiltration",
+    "coercive_permission_loop_and_settings_redirect",
+    "decoy_120s_countdown_and_system_maintaining_screen",
+    "empty_x509_trust_manager_tls_bypass"
+  ],
+  "static_analysis_boundaries": [
+    "assets/39285EFA.dex (71500 bytes, entropy 6.2782) is encrypted and unconfirmed by offline static analysis",
+    "live server availability and backend behavior not probed"
+  ]
+}
